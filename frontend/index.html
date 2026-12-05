@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="rigel-asset-version" content="{{ASSET_V}}">
+  <title>Rigel</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v={{ASSET_V}}">
+  <link rel="alternate icon" href="/favicon.ico?v={{ASSET_V}}">
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css?v={{ASSET_V}}">
+  <link id="hljs-theme" rel="stylesheet" href="/static/vendor/hljs/github-dark.min.css?v={{ASSET_V}}">
+  <link rel="stylesheet" href="/static/css/app.css?v={{ASSET_V}}">
+<link rel="stylesheet" href="/static/css/library.css?v=11">
+</head>
+<body>
+  <div id="app-shell" class="shell">
+    <div id="sidebar-scrim" class="sidebar-scrim"></div>
+
+    <aside class="sidebar" aria-label="Conversations and Projects">
+      <div class="sidebar-top">
+        <span class="brand"><span id="brand-icon" class="brand-emblem"></span><span>Rigel</span></span>
+        <button id="sidebar-close-btn" type="button" class="icon-btn" title="Collapse sidebar" aria-label="Collapse sidebar"></button>
+      </div>
+
+      <div id="chat-sidebar-pane" class="sidebar-pane">
+        <button id="new-chat-btn" type="button" class="new-chat-btn">
+          <span>New chat</span>
+          <span id="new-chat-icon"></span>
+        </button>
+
+        <div class="search-box">
+          <span id="search-icon"></span>
+          <input id="conv-search" type="search" placeholder="Search chats" aria-label="Search chats">
+        </div>
+
+        <div id="chat-list" class="chat-list"></div>
+      </div>
+
+      <div id="work-sidebar-pane" class="sidebar-pane hidden">
+        <button id="new-work-btn" type="button" class="new-chat-btn">
+          <span>New Work task</span>
+          <span id="new-work-icon"></span>
+        </button>
+
+        <div class="work-sb-section">
+          <div class="work-sb-head">Projects</div>
+          <div id="work-projects-sidebar-list" class="work-sb-list"></div>
+        </div>
+
+        <div class="work-sb-section work-sb-jobs">
+          <div class="work-sb-head">Recent Jobs</div>
+          <div id="work-jobs-sidebar-list" class="work-sb-list"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <a id="personal-search-link" class="sidebar-link" href="http://10.77.0.1:8081" target="_blank" rel="noopener noreferrer" title="Open private SearXNG">
+          <span id="personal-search-icon"></span>
+          <span>Search</span>
+          <span id="search-status-dot" class="status-dot" title="Checking search service"></span>
+        </a>
+        <div class="footer-actions">
+          <button id="theme-btn" type="button" class="icon-btn" title="Cycle theme (Dark / Light / System)" aria-label="Toggle theme"></button>
+          <button id="settings-btn" type="button" class="icon-btn" title="Settings" aria-label="Settings"></button>
+          <button id="logout-btn" type="button" class="icon-btn" title="Sign out" aria-label="Sign out"></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle-btn" type="button" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar"></button>
+          <div id="model-picker-wrap" class="model-picker">
+            <button id="model-trigger" type="button" class="model-trigger" aria-haspopup="listbox">
+              <span id="model-trigger-label">Everyday</span>
+              <span id="model-trigger-pill" class="sub-pill hidden"></span>
+              <span id="model-chevron"></span>
+            </button>
+            <div id="model-menu" class="popover-menu hidden" role="listbox"></div>
+          </div>
+
+          <div id="model-load-bar" class="model-load-bar hidden" aria-live="polite">
+            <span class="pulse-dot"></span>
+            <span id="model-load-text" class="model-load-text">Loading model…</span>
+            <button id="cancel-load-btn" type="button" class="btn danger xs">Cancel</button>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div id="mode-switch" class="mode-switch" role="tablist" aria-label="Workspace mode">
+            <button id="mode-chat-btn" type="button" class="mode-tab active" data-mode="chat" role="tab" aria-selected="true">Chat</button>
+            <button id="mode-work-btn" type="button" class="mode-tab" data-mode="work" role="tab" aria-selected="false">
+              <span>Work</span>
+              <span id="work-active-dot" class="mode-active-dot hidden" title="Active Work task"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="topbar-right"><button id="mode-library-btn" type="button" class="btn sm">Library</button>
+          <span id="resource-lease-chip" class="resource-chip hidden" title="Active model resource lease"></span>
+          <span id="search-status-chip" class="search-chip hidden" title="Web research status">Offline</span>
+          <button id="drawer-toggle-btn" type="button" class="btn sm drawer-toggle hidden" title="Toggle artifacts inspector">
+            <span id="drawer-icon"></span>
+            <span id="drawer-count-badge">Artifacts</span>
+          </button>
+          <button id="work-inspector-toggle-btn" type="button" class="btn sm drawer-toggle hidden" title="Toggle Work inspector">
+            <span id="work-inspector-icon"></span>
+            <span>Inspector</span>
+          </button>
+          <button id="menu-dots-btn" type="button" class="icon-btn" title="Conversation &amp; tools" aria-label="Conversation menu"></button>
+          <div id="header-menu" class="popover-menu right hidden">
+            <button id="ctx-sys-prompt" type="button" class="menu-item">Edit system prompt</button>
+            <button id="ctx-reset-ctx" type="button" class="menu-item">Reset context</button>
+            <div class="menu-sep"></div>
+            <button id="ctx-export-md" type="button" class="menu-item">Export Markdown</button>
+            <button id="ctx-export-json" type="button" class="menu-item">Export JSON</button>
+            <div class="menu-sep"></div>
+            <button id="ctx-diag" type="button" class="menu-item">Performance diagnostics</button>
+            <button id="ctx-adv-models" type="button" class="menu-item">Advanced model settings</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="workspace-body">
+        <div id="stage" class="stage is-empty">
+          <div class="empty-hero">
+            <div id="empty-emblem" class="hero-emblem"></div>
+            <h2>What can I help with?</h2>
+            <p>Private local inference with verified Python math, plotting, and offline-resilient web research.</p>
+            <div class="quick-prompts">
+              <button type="button" class="quick-chip" data-prompt="Solve x^2 - 5x + 6 = 0 and verify the roots.">Solve an equation</button>
+              <button type="button" class="quick-chip" data-prompt="Draw y = sin(x) and cos(x) using matplotlib and show me the plot.">Plot functions</button>
+              <button type="button" class="quick-chip" data-prompt="Use Python to calculate 169**2 and explain briefly.">Run Python calculation</button>
+              <button type="button" class="quick-chip" data-prompt="What is the current version of Ubuntu?">Search the web</button>
+            </div>
+          </div>
+
+          <section id="chat-scroll" class="chat-scroll">
+            <div id="messages-col" class="chat-col"></div>
+          </section>
+
+          <button id="scroll-bottom-btn" type="button" class="scroll-bottom-btn hidden" title="Jump to latest messages">
+            <span id="scroll-down-icon"></span>
+            <span>Latest</span>
+          </button>
+
+          <div class="composer-wrap">
+            <div id="live-indicator" class="live-indicator hidden" aria-live="polite">
+              <span class="pulse-dot"></span>
+              <span id="live-status-text"></span>
+            </div>
+            <div class="composer-box">
+              <div id="upload-status" class="upload-status hidden" role="status" aria-live="polite"></div>
+              <div id="att-strip" class="att-strip hidden"></div>
+              <div id="rec-bar" class="rec-bar hidden">
+                <span class="rec-dot"></span>
+                <span id="rec-timer" class="rec-timer">Recording 0:00</span>
+                <div class="rec-actions">
+                  <button id="rec-cancel-btn" type="button" class="btn sm">Cancel</button>
+                  <button id="rec-stop-btn" type="button" class="btn primary sm">Stop</button>
+                </div>
+              </div>
+              <div class="composer-main">
+                <label class="icon-btn" title="Attach image, document, or audio">
+                  <span id="attach-icon"></span>
+                  <input id="attach-input" aria-label="Attach multiple files" type="file" multiple accept="image/png,image/jpeg,image/webp,audio/*,video/*,.mp4,.mkv,.mov,.avi,.wav,.mp3,.ogg,.webm,.flac,.m4a,.pdf,.docx,.xlsx,.pptx,.odt,.ods,.zip,.tar.gz,.tgz,.txt,.md,.log,.py,.js,.ts,.c,.cpp,.h,.hpp,.cmake,.json,.toml,.yaml,.yml,.csv,.tsv,.ini,.xml,.sh,.sql,.html,.css,Dockerfile,Makefile" class="hidden">
+                </label>
+                <textarea id="prompt-input" rows="1" placeholder="Message Rigel…"></textarea>
+                <select id="reasoning-mode" class="reasoning-select" title="Reasoning mode" aria-label="Reasoning mode">
+                  <option value="auto">Auto</option>
+                  <option value="instant">Instant</option>
+                  <option value="thinking">Thinking</option>
+                  <option value="deep_thinking">Deep Thinking</option>
+                </select>
+                <button id="mic-btn" type="button" class="icon-btn hidden" title="Record voice message" aria-label="Record voice message"></button>
+                <button id="send-btn" type="button" class="send-circle" title="Send message" aria-label="Send message"></button>
+                <button id="stop-btn" type="button" class="send-circle stop hidden" title="Stop generation" aria-label="Stop generation"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside id="inspector-drawer" class="inspector-drawer hidden" aria-label="Artifact Inspector">
+          <div class="inspector-head">
+            <div class="inspector-title-wrap">
+              <strong id="inspector-title">Artifact Viewer</strong>
+              <span id="inspector-subtitle" class="inspector-sub"></span>
+            </div>
+            <button id="drawer-close-btn" type="button" class="icon-btn" title="Close inspector" aria-label="Close inspector"></button>
+          </div>
+          <div id="inspector-tabs" class="inspector-tabs"></div>
+          <div id="inspector-toolbar" class="inspector-toolbar hidden">
+            <button id="ins-zoom-out" type="button" class="btn xs">-</button>
+            <button id="ins-zoom-reset" type="button" class="btn xs">100%</button>
+            <button id="ins-zoom-in" type="button" class="btn xs">+</button>
+            <a id="ins-download-link" class="btn xs primary" href="#" download>Download</a>
+          </div>
+          <div id="inspector-body" class="inspector-body"></div>
+          <div id="inspector-meta" class="inspector-meta"></div>
+        </aside>
+
+        <!-- Rigel Work Workspace -->
+        <section id="work-stage" class="work-stage hidden" aria-label="Rigel Work Workspace">
+          <div id="work-launch-view" class="work-launch-view">
+            <div id="work-resource-banner" class="work-resource-banner hidden"></div>
+
+            <div class="work-launch-center">
+              <div class="work-hero">
+                <div id="work-hero-emblem" class="hero-emblem"></div>
+                <h2>What should we work on?</h2>
+                
+              </div>
+
+              <div class="work-composer-shell">
+                <div id="work-composer-box" class="composer-box work-composer-box">
+                  <div id="work-att-strip" class="att-strip hidden"></div>
+                  <div class="work-composer-input-row">
+                    <textarea id="work-prompt-input" rows="2" placeholder="Work with Rigel on a project or task…"></textarea>
+                  </div>
+                  <div class="work-composer-toolbar">
+                    <div class="work-composer-tools">
+                      <button id="work-attach-files-btn" type="button" class="btn xs" title="Attach files">+ Files</button>
+                      <button id="work-attach-dir-btn" type="button" class="btn xs" title="Attach directory">+ Folder</button>
+                      <input id="work-files-input" type="file" multiple class="hidden">
+                      <input id="work-dir-input" type="file" webkitdirectory directory multiple class="hidden">
+                    </div>
+                    <div class="work-composer-controls">
+                      <select id="work-model-select" class="reasoning-select work-select" aria-label="Work model"></select><details><summary>Observed model capabilities · Alpha</summary><pre id="work-model-capabilities" style="white-space:pre-wrap;max-width:100%"></pre></details>
+                      <select id="work-effort-select" class="reasoning-select work-select" aria-label="Thinking effort">
+                        <option value="off">Off</option>
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                        <option value="xhigh">XHigh</option>
+                      </select><details class="work-budget-settings"><summary>Execution budgets</summary>
+                      <label>Tool calls <input id="work-budget-tools" type="number" min="1" max="96" placeholder="Auto"></label>
+                      <label>Generated tokens <input id="work-budget-tokens" type="number" min="1024" max="98304" placeholder="Auto"></label>
+                      <label>Seconds <input id="work-budget-seconds" type="number" min="10" max="3600" placeholder="Auto"></label>
+                      <label>Repeated failures <input id="work-budget-failures" type="number" min="1" max="8" placeholder="Auto"></label>
+                    </details>
+                      <button id="work-start-btn" type="button" class="send-circle work-start-circle" title="Start Work task" aria-label="Start Work task"></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="work-composer-dock">
+                  <div class="work-dock-left">
+                    <label class="work-project-picker">
+                      <span id="work-folder-icon"></span>
+                      <select id="work-project-select" class="work-dock-select" aria-label="Select project">
+                        <option value="">Choose project…</option>
+                      </select>
+                    </label>
+                    <button id="work-new-project-btn" type="button" class="work-dock-btn">New project</button>
+                    <button id="work-import-btn" type="button" class="work-dock-btn">Import archive</button>
+                    <input id="work-import-input" type="file" accept=".zip,.tar.gz,.tgz" class="hidden">
+                    <button id="work-library-btn" type="button" class="work-dock-btn">Library</button><button id="work-files-shortcut-btn" type="button" class="work-dock-btn">Files</button>
+                  </div>
+                  <div class="work-dock-right">
+                    <span id="work-env-pill" class="work-env-pill hidden">Sandbox ready</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="work-recent-wrap">
+                <div class="work-recent-col">
+                  <div class="work-section-title">Active &amp; Recent Jobs</div>
+                  <div id="work-recent-jobs" class="work-card-list"></div>
+                </div>
+                <div class="work-recent-col">
+                  <div class="work-section-title">Projects</div>
+                  <div id="work-recent-projects" class="work-card-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="work-active-view" class="work-active-view hidden">
+            <div class="work-job-header">
+              <div class="work-job-title-wrap">
+                <button id="work-back-launch-btn" type="button" class="btn xs">Back</button>
+                <span id="work-job-project-badge" class="work-badge">No project</span>
+                <strong id="work-job-title" class="work-job-title">Work session</strong>
+                <span id="work-job-state-pill" class="work-state-pill">idle</span>
+                <span id="work-job-elapsed" class="work-elapsed"></span>
+              </div>
+              <div class="work-job-actions">
+                <button id="work-pause-btn" type="button" class="btn xs hidden">Pause</button>
+                <button id="work-resume-btn" type="button" class="btn xs primary hidden">Resume</button>
+                <button id="work-cancel-btn" type="button" class="btn xs danger hidden">Cancel</button>
+                <button id="work-checkpoint-btn" type="button" class="btn xs">Checkpoint</button>
+                <button id="work-export-btn" type="button" class="btn xs">Export ZIP (unverified)</button>
+              </div>
+            </div>
+
+            <div id="work-mobile-tabs" class="work-mobile-tabs" role="tablist" aria-label="Work inspector views">
+              <button type="button" class="work-tab-btn active" data-work-tab="activity">Conversation</button>
+              <button type="button" class="work-tab-btn" data-work-tab="files">Files</button>
+              <button type="button" class="work-tab-btn" data-work-tab="terminal">Terminal</button>
+              <button type="button" class="work-tab-btn" data-work-tab="results">Outputs</button>
+            </div>
+
+            <div id="work-split" class="work-split">
+              <div id="work-activity-pane" class="work-activity-pane" data-work-panel="activity">
+                <div id="work-progress-banner" class="work-progress-banner">
+                  <span id="work-exec-indicator" class="work-exec-dot"></span>
+                  <span id="work-exec-summary">Ready in isolated workspace</span>
+                </div>
+                <div id="work-events-list" class="work-events-list"></div>
+                <div class="work-followup-bar">
+                  <textarea id="work-followup-input" rows="3" placeholder="Add instructions… Shift+Enter for a new line"></textarea>
+                  <button id="work-followup-send" type="button" class="btn sm primary">Send</button>
+                </div>
+              </div>
+
+              <aside id="work-inspector" class="work-inspector" aria-label="Work Workspace Inspector">
+                <div class="work-inspector-tabs">
+                  <button type="button" class="work-tab-btn active" data-work-tab="files">Files</button>
+                  <button type="button" class="work-tab-btn" data-work-tab="terminal">Terminal</button>
+                  <button type="button" class="work-tab-btn" data-work-tab="results">Outputs</button>
+                  <button type="button" class="work-tab-btn" data-work-tab="sources">Sources</button><button type="button" class="work-tab-btn" data-work-tab="changes">Changes</button><button type="button" class="work-tab-btn" data-work-tab="diagnostics">Activity</button><button id="work-inspector-close-btn" type="button" class="icon-btn work-ins-close" title="Collapse inspector"></button>
+                </div>
+                <div id="work-panel-sources" class="work-ins-panel hidden" data-work-panel="sources"></div><div id="work-panel-changes" class="work-ins-panel hidden" data-work-panel="changes"><p>Choose a file and use Diff to compare with the saved version, or restore a checkpoint from Outputs.</p></div><div id="work-panel-diagnostics" class="work-ins-panel hidden" data-work-panel="diagnostics"><pre id="work-raw-activity"></pre></div><div id="work-panel-files" class="work-ins-panel" data-work-panel="files">
+                  <div class="work-files-toolbar">
+                    <input id="work-file-search" type="search" placeholder="Search files" aria-label="Search project files">
+                    <input id="work-editor-upload-input" type="file" multiple hidden>
+                    <button id="work-file-refresh-btn" type="button" class="btn xs">Refresh</button>
+                    <button id="work-file-move-btn" type="button" class="btn xs">Rename / move</button>
+                    <button id="work-file-delete-btn" type="button" class="btn xs">Delete file</button>
+                    <button id="work-file-download-btn" type="button" class="btn xs">Download</button>
+                    <button id="work-file-diff-btn" type="button" class="btn xs">Diff</button>
+                    <button id="work-project-checkpoint-btn" type="button" class="btn xs">Checkpoint</button>
+                    <button id="work-project-export-btn" type="button" class="btn xs">Export ZIP (unverified)</button>
+                    <button id="work-project-duplicate-btn" type="button" class="btn xs">Duplicate</button>
+                    <button id="work-project-delete-btn" type="button" class="btn xs">Delete project</button>
+                    <button id="work-file-new-btn" type="button" class="btn xs">New file</button>
+                    <button id="work-file-upload-btn" type="button" class="btn xs">Upload</button>
+                    <button id="work-file-save-btn" type="button" class="btn xs primary" disabled>Save</button>
+                    <button id="work-file-run-py-btn" type="button" class="btn xs hidden">Run Python</button>
+                    <span id="work-file-status" class="work-file-status">Select a file</span>
+                  </div>
+                  <pre id="work-file-diff" class="hidden work-file-diff"></pre>
+                  <div class="work-files-split">
+                    <div id="work-file-tree" class="work-file-tree"></div>
+                    <div id="work-editor-container" class="work-editor-container">
+                      <textarea id="work-fallback-editor" class="work-fallback-editor" spellcheck="false" placeholder="Select a file to inspect or edit…"></textarea>
+                    </div>
+                  </div>
+                </div>
+                <div id="work-panel-terminal" class="work-ins-panel hidden" data-work-panel="terminal">
+                  <div class="work-term-bar">
+                    <span id="work-term-status">Container shell disconnected</span>
+                    <button id="work-term-stop-btn" type="button" class="btn xs">Stop project processes</button>
+                    <button id="work-term-clear-btn" type="button" class="btn xs">Clear</button>
+                  </div>
+                  <pre id="work-term-output" class="work-term-output"></pre>
+                  <div class="work-term-input-row">
+                    <input id="work-term-cwd" type="text" value="/workspace" aria-label="Command working directory" title="Working directory for each command">
+                    <span class="work-term-prompt">$</span>
+                    <input id="work-term-cmd" type="text" placeholder="Run command in project container…" autocomplete="off">
+                    <button id="work-term-run-btn" type="button" class="btn xs primary">Run</button>
+                  </div>
+                </div>
+                <div id="work-panel-results" class="work-ins-panel hidden" data-work-panel="results">
+                  <div class="work-results-section"><strong>Partial results · unverified</strong>
+                    <pre id="work-partial-results" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto"></pre>
+                    <label>Continue with model <select id="work-continue-model" style="max-width:100%"></select></label>
+                    <button id="work-continue-btn" type="button" class="btn xs">Continue in this project</button>
+                    <span id="work-continue-status" role="status"></span>
+                  </div>
+                  <div class="work-results-section">
+                    <h4>Test Runs</h4>
+                    <div id="work-tests-summary" class="work-empty-note">No test runs yet.</div>
+                  </div>
+                  <div class="work-results-section">
+                    <h4>Artifacts</h4>
+                    <div id="work-artifacts-list" class="work-empty-note">No artifacts registered yet.</div>
+                  </div>
+                  <div class="work-results-section">
+                    <h4>Checkpoints</h4>
+                    <div id="work-checkpoints-list" class="work-empty-note">No checkpoints created yet.</div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal-backdrop hidden">
+    <form id="auth-form" class="modal modal-auth">
+      <div class="modal-head"><h2 id="auth-title">Sign in to Rigel</h2></div>
+      <div class="field field-gap">
+        <label>Username</label>
+        <input id="auth-user" value="rigel" autocomplete="username">
+      </div>
+      <div class="field field-gap">
+        <label>Password</label>
+        <input id="auth-pass" type="password" autocomplete="current-password" required>
+      </div>
+      <p id="auth-err" class="form-error"></p>
+      <button id="auth-submit" type="submit" class="btn primary btn-block">Sign in</button>
+    </form>
+  </div>
+
+  <!-- Settings & Advanced Models Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h2>Settings</h2>
+        <button id="close-settings" type="button" class="btn sm">Close</button>
+      </div>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="general">General &amp; Search</button>
+        <button type="button" class="tab-btn" data-tab="models">Models &amp; Runtime</button>
+        <button type="button" class="tab-btn" data-tab="memory">Tools &amp; Memory</button>
+      </div>
+
+      <div id="tab-general">
+        <div class="settings-section">
+          <div class="settings-section-title">Appearance &amp; Reasoning</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Theme</label>
+              <select id="set-theme-pref">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+                <option value="system">System default</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Reasoning visibility</label>
+              <select id="set-reasoning-visibility">
+                <option value="collapsed">Collapsed by default</option>
+                <option value="expanded">Expanded by default</option>
+                <option value="hidden">Hidden completely (presentation only)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tool permissions</label>
+              <select id="set-tools-mode">
+                <option value="auto">Automatic</option>
+                <option value="manual">Manual approval</option>
+                <option value="disabled">Disabled</option>
+              </select>
+            </div>
+            <div class="field"><label>Idle unload (seconds, 0 = off)</label><input id="set-idle-unload" type="number"></div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Web Search &amp; Networking</div>
+          <p id="searx-health" class="help-line"></p>
+          <div class="grid-2">
+            <div class="field"><label>Personal SearXNG URL</label><input id="set-personal-url"></div>
+            <div class="field"><label>Agent SearXNG URL</label><input id="set-agent-url"></div>
+            <div class="field"><label>VRAM budget (MiB)</label><input id="set-vram-mib" type="number"></div>
+            <div class="field"><label>RAM budget (MiB)</label><input id="set-ram-mib" type="number"></div>
+          </div>
+          <div class="check-group">
+            <label class="check-row"><input type="checkbox" id="set-search-enabled"> Enable SearXNG web research</label>
+            <label class="check-row"><input type="checkbox" id="set-auto-route"> Enable automatic model routing</label>
+            <label class="check-row"><input type="checkbox" id="set-auto-summary"> Enable rolling conversation summaries</label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Storage &amp; Backups</div>
+          <div class="field field-gap">
+            <label>Model discovery directories (one per line)</label>
+            <textarea id="set-model-dirs" rows="2"></textarea>
+          </div>
+          <div class="action-row">
+            <button id="save-settings" type="button" class="btn primary">Save settings</button>
+            <a href="/api/database/backup" class="btn">Download SQLite backup</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-models" class="hidden">
+        <div class="settings-section">
+          <div class="field field-gap">
+            <label>Discovered GGUF model</label>
+            <select id="adv-model-select"></select>
+          </div>
+          <div id="adv-mem-card" class="mem-card">
+            <p id="adv-mem-note" class="help-line"></p>
+            <div id="adv-mem-pills" class="cap-tags"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Context size</label><input id="adv-ctx" type="number"></div>
+            <div class="field"><label>Max tokens</label><input id="adv-max-tok" type="number"></div>
+            <div class="field"><label>GPU layers (-ngl)</label><input id="adv-ngl" type="number"></div>
+            <div class="field"><label>CPU threads (-t)</label><input id="adv-threads" type="number"></div>
+            <div class="field"><label>Temperature</label><input id="adv-temp" type="number" step="0.05"></div>
+            <div class="field"><label>KV cache quant</label><select id="adv-ctk"><option value="q8_0">q8_0</option><option value="q4_0">q4_0</option><option value="f16">f16</option></select></div>
+            <div class="field"><label>Flash attention</label><select id="adv-fa"><option value="on">on</option><option value="auto">auto</option><option value="off">off</option></select></div>
+          </div>
+          <div class="check-group">
+            <label class="check-row"><input type="checkbox" id="adv-cpu-moe"> Keep MoE experts on CPU (--cpu-moe)</label>
+            <label class="check-row"><input type="checkbox" id="adv-allow-over"> Allow loading beyond RAM budget (experimental)</label>
+          </div>
+          <details class="settings-section">
+            <summary>Advanced Inference</summary>
+            <p id="adv-inference-capability" class="help-line"></p>
+            <div class="grid-2">
+              <div class="field"><label>Speculation</label><select id="adv-spec-mode"><option value="off">Off (default)</option><option value="fixed">Fixed native MTP</option><option value="adaptive">Adaptive MTP (experimental)</option></select></div>
+              <div class="field"><label>Draft sampling</label><select id="adv-draft-sampling"><option value="greedy">Greedy</option><option value="probabilistic">Probabilistic (unvalidated)</option></select></div>
+              <div class="field"><label>Maximum draft length</label><input id="adv-draft-max" type="number" min="1" max="2" value="2"></div>
+              <div class="field"><label>Minimum draft length</label><input id="adv-draft-min" type="number" min="0" max="2" value="0"></div>
+              <div class="field"><label>Confidence threshold</label><input id="adv-draft-confidence" type="number" min="0" max="1" step="0.01" value="0"></div>
+              <div class="field"><label>MTP host cache partition (MiB)</label><input id="adv-mtp-cache" type="number" min="0" max="1023" value="0"></div>
+            </div>
+            <p id="adv-inference-restrictions" class="help-line"></p>
+            <p class="help-line">Startup settings require a reload. Save applies them on the next load or chat turn, after any active tool turn finishes. The MTP cache partition stays inside the total host cache.</p>
+            <p id="adv-inference-status" class="help-line" role="status"></p>
+          </details>
+          <div class="action-row">
+            <button id="adv-save-profile" type="button" class="btn primary">Save profile</button>
+            <button id="adv-use-btn" type="button" class="btn">Select for chat</button>
+            <button id="adv-load-btn" type="button" class="btn">Load now</button>
+            <button id="adv-cancel-load-btn" type="button" class="btn danger hidden">Cancel load</button>
+            <button id="adv-unload-btn" type="button" class="btn danger">Unload</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-memory" class="hidden">
+        <div class="settings-section">
+          <div class="settings-section-title">Tools, Search &amp; Persistence</div>
+          <div class="grid-2 field-gap">
+            <div class="field">
+              <label>Research depth</label>
+              <select id="set-research-depth">
+                <option value="auto">Adaptive (recommended)</option>
+                <option value="quick">Quick lookup</option>
+                <option value="standard">Standard research</option>
+                <option value="deep">Deep research</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Python self-correction retries (0–5)</label>
+              <input id="set-self-corr" type="number" min="0" max="5">
+            </div>
+          </div>
+          <label class="check-row field-gap"><input type="checkbox" id="set-persistent-memory"> Enable persistent user memory across chats</label>
+
+          <div class="field field-gap">
+            <label>Saved user facts (retrieved cleanly on non-trivial turns)</label>
+            <div class="action-row">
+              <input id="memory-input" placeholder="Add persistent preference or fact (e.g. 'Use SI units')" style="flex:1;">
+              <button id="memory-add-btn" type="button" class="btn primary sm">Add</button>
+            </div>
+          </div>
+          <div id="memory-list" class="memory-list"></div>
+          <button id="save-orch-btn" type="button" class="btn primary">Save orchestration settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Performance Diagnostics Modal -->
+  <div id="diag-modal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-head">
+        <h2>Performance &amp; Context Diagnostics</h2>
+        <button id="close-diag" type="button" class="btn sm">Close</button>
+      </div>
+      <div id="diag-grid" class="diag-grid"></div>
+    </div>
+  </div>
+
+  <!-- Interactive Lightbox Modal -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-label="Artifact Fullscreen Viewer">
+    <div class="lightbox-bar">
+      <span id="lightbox-title" class="lightbox-title"></span>
+      <div class="lightbox-actions">
+        <button id="lb-zoom-out" type="button" class="btn xs">-</button>
+        <button id="lb-zoom-reset" type="button" class="btn xs">100%</button>
+        <button id="lb-zoom-in" type="button" class="btn xs">+</button>
+        <a id="lb-download" class="btn xs primary" href="#" download>Download</a>
+        <button id="lb-close" type="button" class="btn xs">Close</button>
+      </div>
+    </div>
+    <div id="lightbox-stage" class="lightbox-stage">
+      <img id="lightbox-img" src="" alt="Generated artifact">
+    </div>
+  </div>
+
+  <script src="/static/vendor/marked.umd.js?v={{ASSET_V}}"></script>
+  <script src="/static/vendor/purify.min.js?v={{ASSET_V}}"></script>
+  <script src="/static/vendor/katex/katex.min.js?v={{ASSET_V}}"></script>
+  <script src="/static/vendor/hljs/highlight.min.js?v={{ASSET_V}}"></script>
+  <script src="/static/vendor/work-editor.js?v={{ASSET_V}}"></script>
+  <script type="module" src="/static/js/app.js?v={{ASSET_V}}"></script>
+</body>
+</html>

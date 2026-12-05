@@ -1,0 +1,6 @@
+# Optional validated document adapters. Core text and archive generation needs none of these.
+openpyxl>=3.1
+python-docx>=1.1
+reportlab>=4.0
+python-pptx>=1.0
+odfpy>=1.4

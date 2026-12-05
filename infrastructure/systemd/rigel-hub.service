@@ -1,0 +1,16 @@
+[Unit]
+Description=Rigel AI Hub Web Platform
+After=network-online.target rigel-searxng.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Desktop/rigelcpp/rigel.cpp_copy/rigel-hub
+ExecStart=%h/Desktop/rigelcpp/rigel.cpp_copy/rigel-hub/.venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

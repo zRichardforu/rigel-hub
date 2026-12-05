@@ -1,0 +1,12 @@
+# Explicit operator provisioning only. Work runtime remains --network=none.
+ARG BASE_IMAGE=localhost/rigel-work-ubuntu:24.04
+FROM ${BASE_IMAGE}
+USER root
+RUN sed -i "s|http://|https://|g" /etc/apt/sources.list.d/ubuntu.sources
+RUN apt-get -o APT::Update::Error-Mode=any update
+RUN apt-get --simulate install --no-install-recommends pkg-config libx11-dev xvfb xauth
+RUN apt-get install -y --no-install-recommends \
+    pkg-config libx11-dev xvfb xauth \
+    && rm -rf /var/lib/apt/lists/*
+USER 1000:1000
+WORKDIR /workspace

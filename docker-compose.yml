@@ -1,0 +1,87 @@
+services:
+  searxng-personal:
+    image: docker.io/searxng/searxng:2026.12.1-21ec6283b@sha256:d33fb80abb0cfc1fcb131d2d6eb85f9de0db11c6b0c37b173f2131611cc5566e
+    container_name: rigel-searxng-personal
+    restart: unless-stopped
+    ports:
+      - "${RIGEL_PERSONAL_BIND:-127.0.0.1}:8081:8080"
+    volumes:
+      - ./infrastructure/searxng/personal/settings.yml:/etc/searxng/settings.yml:ro
+      - ./infrastructure/searxng/personal/limiter.toml:/etc/searxng/limiter.toml:ro
+      - searxng_personal_data:/var/cache/searxng
+    environment:
+      - SEARXNG_BASE_URL=${RIGEL_PERSONAL_BASE_URL:-http://10.77.0.1:8081/}
+      - SEARXNG_SECRET=${SEARXNG_PERSONAL_SECRET:-change-me-via-start-sh}
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  searxng-agent:
+    image: docker.io/searxng/searxng:2026.12.1-21ec6283b@sha256:d33fb80abb0cfc1fcb131d2d6eb85f9de0db11c6b0c37b173f2131611cc5566e
+    container_name: rigel-searxng-agent
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - ./infrastructure/searxng/agent/settings.yml:/etc/searxng/settings.yml:ro
+      - ./infrastructure/searxng/agent/limiter.toml:/etc/searxng/limiter.toml:ro
+      - searxng_agent_data:/var/cache/searxng
+    environment:
+      - SEARXNG_BASE_URL=http://127.0.0.1:8082/
+      - SEARXNG_SECRET=${SEARXNG_AGENT_SECRET:-change-me-via-start-sh}
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  adguardhome:
+    image: docker.io/adguard/adguardhome:latest@sha256:53ab56791bd418ba6675f8a57ff48e4c24333cfe01dd522af9373d33527ce54d
+    container_name: rigel-adguard
+    profiles: ["adguard"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${RIGEL_ADGUARD_DNS_PORT:-5354}:${RIGEL_ADGUARD_DNS_PORT:-5354}/tcp"
+      - "127.0.0.1:${RIGEL_ADGUARD_DNS_PORT:-5354}:${RIGEL_ADGUARD_DNS_PORT:-5354}/udp"
+      - "127.0.0.1:${RIGEL_ADGUARD_WEB_PORT:-3000}:${RIGEL_ADGUARD_WEB_PORT:-3000}/tcp"
+    volumes:
+      - ./data/adguard/conf:/opt/adguardhome/conf:Z
+      - ./data/adguard/work:/opt/adguardhome/work:Z
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - CHOWN
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - --no-check-update
+      - --no-permcheck
+      - -c
+      - /opt/adguardhome/conf/AdGuardHome.yaml
+      - -w
+      - /opt/adguardhome/work
+
+volumes:
+  searxng_personal_data:
+  searxng_agent_data:

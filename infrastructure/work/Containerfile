@@ -1,0 +1,49 @@
+FROM docker.io/library/ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HOME=/scratch/home
+
+RUN apt-get update
+
+RUN apt-get install -y --no-install-recommends \
+    bash \
+    ca-certificates \
+    python3 \
+    python3-pip \
+    python3-venv \
+    gcc \
+    g++ \
+    cmake \
+    make \
+    git \
+    nodejs \
+    sqlite3 \
+    zip \
+    unzip \
+    tar \
+    gzip \
+    findutils \
+    diffutils \
+    grep \
+    sed \
+    gawk \
+    procps \
+    python3-openpyxl \
+    python3-docx \
+    python3-reportlab \
+    python3-odf \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python3 -m venv --system-site-packages /opt/work-venv \
+    && /opt/work-venv/bin/pip install --no-cache-dir python-pptx==1.0.2
+
+ENV PATH=/opt/work-venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+RUN mkdir -p /workspace /scratch /scratch/home \
+    && chown -R 1000:1000 /workspace /scratch
+
+USER 1000:1000
+WORKDIR /workspace
+CMD ["sleep", "infinity"]

@@ -1,0 +1,19 @@
+# Local configuration and runtime state
+/config.toml
+/data/
+/.venv/
+/.pytest_cache/
+**/__pycache__/
+*.py[cod]
+*.so
+
+# Generated archives, reports, and session records
+/rigel-hub.zip
+/reports/
+/codex-session-*.md
+
+# Local editor and test output
+/.idea/
+/.vscode/
+/.coverage
+/htmlcov/

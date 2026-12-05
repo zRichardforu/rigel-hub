@@ -1,0 +1,14 @@
+[Unit]
+Description=Rigel Dual SearXNG Compose Stack (Rootless Podman / Docker)
+After=network-online.target podman.socket
+Wants=network-online.target podman.socket
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=%h/Desktop/rigelcpp/rigel.cpp_copy/rigel-hub
+ExecStart=/usr/bin/env bash %h/Desktop/rigelcpp/rigel.cpp_copy/rigel-hub/start.sh --search-only
+ExecStop=/usr/bin/env bash -c 'for c in rigel-searxng-personal rigel-searxng-agent; do podman stop -t 5 "$c" >/dev/null 2>&1 || true; podman rm -f "$c" >/dev/null 2>&1 || true; done'
+
+[Install]
+WantedBy=default.target

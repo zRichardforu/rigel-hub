@@ -1,0 +1,138 @@
+# Rigel AI Hub Configuration Example
+# Copy to config.toml and adjust paths for your system.
+# Passwords and session signing keys are NEVER stored here; they live in data/auth.json (0600).
+
+[server]
+host = "127.0.0.1"
+port = 8000
+private_lan_host = "10.77.0.1"
+cors_origins = []
+https_cert = ""
+https_key = ""
+trust_proxy_headers = false
+request_rate_limit_rpm = 180
+max_upload_bytes = 12000000
+
+[inference]
+# Leave paths empty to discover managed builds or builds in the ORIGINAL rigel.cpp.
+# A build receipt is required: .venv/bin/python scripts/build_backend.py
+source_dir = ""
+binary_path = ""
+inspect_binary_path = ""
+host = "127.0.0.1"
+port = 18081
+startup_timeout_s = 180
+request_timeout_s = 600
+idle_unload_s = 0
+default_context = 4096
+default_max_tokens = 2048
+default_gpu_layers = 99
+default_threads = 6
+default_batch_size = 512
+default_ubatch_size = 256
+default_flash_attn = "on"
+default_cache_type_k = "q8_0"
+default_cache_type_v = "q8_0"
+# Target hardware defaults (RX 6550M / 6500M 4 GB VRAM + 16 GB RAM):
+vram_budget_mib = 3840
+ram_budget_mib = 12288
+safety_margin_mib = 512
+
+[models]
+directories = [
+  "~/models",
+  "~/Desktop/New Folder",
+  "~/Downloads",
+]
+auto_routing = false
+
+[search]
+personal_url = "http://10.77.0.1:8081"
+agent_url = "http://127.0.0.1:8082"
+enabled = true
+request_timeout_s = 12.0
+max_results = 6
+cache_ttl_s = 900
+rate_limit_rpm = 30
+default_language = "all"
+max_page_bytes = 1500000
+max_pdf_bytes = 4000000
+max_pdf_pages = 20
+max_extracted_chars = 16000
+max_search_calls = 4
+max_tool_iterations = 6
+allow_browser_fallback = false
+
+[tools]
+mode = "auto"
+max_iterations = 6
+max_output_chars = 12000
+sandbox_backend = "auto"
+docker_image = "rigel-math"
+sandbox_timeout_s = 20
+sandbox_memory_mb = 384
+sandbox_cpus = 1
+sandbox_pids_limit = 32
+session_ttl_s = 3600
+
+[context]
+reserve_output_tokens = 1024
+recent_messages_keep = 6
+enable_auto_summary = true
+summary_trigger_ratio = 0.78
+fts_retrieval_limit = 4
+
+[auth]
+enabled = true
+username = "rigel"
+session_ttl_hours = 72
+login_max_attempts = 8
+login_window_s = 300
+cookie_secure = "auto"
+secrets_file = "data/auth.json"
+
+[networking]
+ap_ssid = "Rigel-Local"
+ap_subnet = "10.77.0.0/24"
+ap_gateway = "10.77.0.1"
+ap_interface = "uap0"
+ap_channel = 0
+ap_passphrase_env = "RIGEL_AP_PSK"
+tun_interface = "happ-xray"
+gateway_kill_switch = false
+adguard_enabled = true
+adguard_bind_host = "127.0.0.1"
+adguard_dns_port = 5354
+adguard_web_port = 3000
+adguard_upstreams = [
+  "https://dns.quad9.net/dns-query",
+  "https://dns.adguard-dns.com/dns-query",
+]
+adguard_bootstrap_dns = ["9.9.9.9", "149.112.112.112"]
+
+[storage]
+data_dir = "data"
+db_path = "data/rigel_hub.sqlite3"
+artifacts_dir = "data/artifacts"
+uploads_dir = "data/uploads"
+sessions_dir = "data/python_sessions"
+logs_dir = "data/logs"
+
+[work]
+container_image = "rigel-work-ubuntu:24.04"
+# vpn_egress also fails closed until an enforced and verified VPN path exists.
+network_mode = "none"
+cpus = 2.0
+memory_mb = 2048
+pids_limit = 256
+command_timeout_s = 60.0
+max_output_bytes = 120000
+max_file_mb = 128
+# Aggregate limits are monitored, not filesystem hard quotas.
+max_project_mb = 2048
+max_files = 20000
+
+[library]
+max_file_bytes = 104857600
+max_batch_bytes = 1073741824
+max_total_bytes = 10737418240

@@ -1,0 +1,63 @@
+use_default_settings: true
+
+general:
+  debug: false
+  instance_name: "Rigel Agent Search"
+  contact_url: "mailto:admin@rigel.local"
+  enable_metrics: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "all"
+  ban_time_on_fail: 5
+  max_ban_time_on_fail: 60
+  formats:
+    - html
+    - json
+
+server:
+  port: 8080
+  bind_address: "0.0.0.0"
+  limiter: false
+  image_proxy: false
+  method: "GET"
+
+outgoing:
+  request_timeout: 8.0
+  max_request_timeout: 15.0
+  pool_connections: 64
+  pool_maxsize: 20
+
+engines:
+  - name: duckduckgo
+    engine: duckduckgo
+    shortcut: ddg
+    disabled: false
+  - name: wikipedia
+    engine: wikipedia
+    shortcut: wp
+    disabled: false
+  - name: arxiv
+    engine: arxiv
+    shortcut: arx
+    disabled: false
+  - name: crossref
+    engine: crossref
+    shortcut: cr
+    disabled: false
+  - name: semantic scholar
+    engine: semantic_scholar
+    shortcut: se
+    disabled: false
+  - name: github
+    engine: github
+    shortcut: gh
+    disabled: false
+  - name: stackexchange
+    engine: stackexchange
+    shortcut: sx
+    disabled: false
+  - name: brave
+    engine: brave
+    disabled: false

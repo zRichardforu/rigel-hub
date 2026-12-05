@@ -1,0 +1,50 @@
+use_default_settings: true
+
+general:
+  debug: false
+  instance_name: "Rigel Search"
+  privacypolicy_url: false
+  donation_url: false
+  contact_url: "mailto:admin@rigel.local"
+  enable_metrics: false
+  open_metrics: ""
+
+search:
+  safe_search: 1
+  autocomplete: "duckduckgo"
+  default_lang: "all"
+  ban_time_on_fail: 5
+  max_ban_time_on_fail: 120
+  formats:
+    - html
+
+server:
+  port: 8080
+  bind_address: "0.0.0.0"
+  limiter: false
+  image_proxy: true
+  method: "GET"
+
+ui:
+  static_use_hash: true
+  default_theme: simple
+  results_on_new_tab: true
+  theme_args:
+    simple_style: auto
+  center_alignment: true
+  infinite_scroll: false
+  search_on_category_select: true
+
+categories_as_tabs:
+  general:
+  images:
+  videos:
+  news:
+  science:
+  it:
+
+enabled_plugins:
+  - 'Hash plugin'
+  - 'Self Information'
+  - 'Tracker URL remover'
+  - 'Open Access DOI rewrite'
