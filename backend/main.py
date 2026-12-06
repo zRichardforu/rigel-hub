@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -83,8 +84,10 @@ def create_app(
     resource_manager = GlobalResourceManager(cfg, catalog, inference)
     work_store = WorkStore(db, paths["data_dir"])
     work_runtime = PodmanWorkRuntime(cfg, work_store)
+    from backend.rag.service import Retrieval
+    retrieval = Retrieval(library)
     from backend.work.agent import AutonomousWorkAgent
-    work_manager = WorkJobManager(work_store, catalog, resource_manager, runner_fn=AutonomousWorkAgent(work_runtime, inference))
+    work_manager = WorkJobManager(work_store, catalog, resource_manager, runner_fn=AutonomousWorkAgent(work_runtime, inference, retrieval, cfg.auth.username))
     context_manager = ContextManager(cfg.context, db)
     searx_client = SearXNGClient(cfg.search, transport=searx_transport)
     sandbox = SandboxExecutor(
@@ -104,6 +107,7 @@ def create_app(
     register_file_tools(tools, paths["artifacts_dir"])
 
     state = AppState(
+        retrieval=retrieval,
         library=library,
         library_previews=Previews(library),
         cfg=cfg,
@@ -125,14 +129,34 @@ def create_app(
         work_runtime=work_runtime,
     )
 
+    from backend.notebook.service import NotebookService
+    from backend.api.notebook import router as notebook_router
+    state.notebook_service = NotebookService(state)
+
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         inference.start_background_tasks()
+        telegram = None
+        telegram_task = None
         try:
             await work_runtime.stop_all_containers()
             await work_manager.start()
+            await retrieval.start()
+            await state.notebook_service.start()
+            if os.environ.get("RIGEL_TELEGRAM_ENABLED") == "1":
+                from backend.telegram.bot import TelegramBot, config_from_env
+                token, allowed = config_from_env()
+                telegram = TelegramBot(state, token, allowed)
+                telegram_task = asyncio.create_task(telegram.run())
             yield
         finally:
+            if telegram:
+                await telegram.stop()
+            if telegram_task:
+                telegram_task.cancel()
+                await asyncio.gather(telegram_task, return_exceptions=True)
+            await state.notebook_service.stop()
+            await retrieval.stop()
             await work_manager.stop()
             await work_runtime.stop_all_containers()
             await resource_manager.shutdown()
@@ -171,6 +195,7 @@ def create_app(
         from fastapi.responses import JSONResponse
         return JSONResponse(status_code=exc.status, content={'detail': {'code': exc.code}})
 
+    app.include_router(notebook_router)
     app.include_router(library_api.router)
     app.include_router(auth_api.router)
     app.include_router(models_api.router)

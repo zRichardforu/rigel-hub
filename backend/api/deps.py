@@ -46,6 +46,8 @@ class AppState:
     work_runtime: PodmanWorkRuntime
     library: Any = None
     library_previews: Any = None
+    retrieval: Any = None
+    notebook_service: Any = None
 
 
 def get_state(request: Request) -> AppState:

@@ -158,7 +158,7 @@ def build_llama_server_env(
     """Build subprocess environment including Rigel.cpp out-of-core & memory ledger controls."""
     env = {k: v for k, v in os.environ.items() if not k.startswith(
         ("GGML_RIGEL_", "GGML_VK_RIGEL_", "LLAMA_ARG_", "LLAMA_RIGEL_", "LLAMA_MOE_CACHE_")
-    ) and k != "LLAMA_TRACE"}
+    ) and k not in ("LLAMA_TRACE", "RIGEL_TELEGRAM_BOT_TOKEN")}
     local_bypass = [
         "localhost",
         "127.0.0.1",

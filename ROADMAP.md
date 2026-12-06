@@ -1,3 +1,7 @@
+# Phase 12 current implementation
+
+Phase12 delivers Notebook, shared lexical retrieval with optional semantic provider plumbing and explicit Memory. Semantic hardware/model validation is pending. Phase13 remains integration of the preserved Whiteboard prototype; no Whiteboard implementation change was made here.
+
 # Current v0.2 Alpha release
 
 Phase11 — Unified Library, Work UX and Runtime Reliability: accepted v0.2 Alpha platform. Phase12 remains future work; no Notebook/RAG/Memory integration or Whiteboard rewrite was started. Original source-based integration plans remain authoritative for future phases.

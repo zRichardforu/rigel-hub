@@ -1,0 +1,7 @@
+# Offline embedding providers
+
+This release runs lexical RAG by default. No verified local embedding model was found in the configured model directories or Hugging Face cache, and the Hub environment does not contain sentence_transformers. Model metadata inventory is in reports/phase12_local_model_inventory.json. Language coverage, dimensions, token limits, embedding RAM and semantic quality are unknown for an unavailable model; no filename-based compatibility claim is made.
+
+The optional LocalSentenceTransformer provider accepts only an explicit local directory with modules.json via RIGEL_EMBEDDING_MODEL. It uses local_files_only, trust_remote_code=False, CPU, two Torch threads and batches of four. Identity includes the hash of model files; vectors carry provider identity and dimensions. Shape, finite values and nonzero norms are checked. No automatic external API or weight download is enabled. Installing dependencies or choosing a model requires an operator decision. A configured provider's actual RAM/performance must be validated before deployment; CPU embedding inference in the Hub is not an OS-isolated memory quota.
+
+Unavailable or failed embeddings preserve lexical retrieval. Optional-provider loading and model-dependent vector quality are not hardware-verified. There is no mandatory FAISS, Torch, external vector service or GPU embedding requirement. The protocol is ready for additional providers; supported model loading is currently local SentenceTransformer directories only, not arbitrary GGUF/ONNX files.

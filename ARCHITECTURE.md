@@ -1,3 +1,7 @@
+# Phase 12 current implementation
+
+Shared retrieval and Notebook generation now live in backend/rag and backend/notebook. Notebook uses the Hub route, SQLite8, Library immutable versions and GlobalResourceManager leases. Chat/Work consume explicit source scopes; Memory uses owner-scoped lexical selection. See RAG_ARCHITECTURE.md and INDEX_STORAGE.md.
+
 # Current v0.2 Alpha release
 
 Phase11 is accepted for local Alpha use. Library shares SQLite7 while immutable blobs, logical versions, retention references and mutable Work workspaces remain distinct. Preview workers are killed/reaped on cancellation. Existing engine/isolation/network policies remain. See reports/phase11_release_report.md for verified scope.

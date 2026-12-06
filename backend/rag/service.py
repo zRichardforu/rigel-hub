@@ -42,6 +42,9 @@ class Retrieval:
         return dict(r)
 
     def register(self,owner,item,version=None,notebook=None,config=None):
+        with self.library.lock:return self._register(owner,item,version,notebook,config)
+
+    def _register(self,owner,item,version=None,notebook=None,config=None):
         if notebook:self.notebook(owner,notebook)
         cfg=DEFAULT|{k:v for k,v in (config or {}).items() if k in {'size','overlap'}}
         chunk([], '',cfg['size'],cfg['overlap'])
@@ -50,6 +53,8 @@ class Retrieval:
         cfg['extension']=Path(v['name']).suffix.lower();cfg['mime']=v['mime']
         key=hashlib.sha256((v['blob']+dumps(cfg)).encode()).hexdigest()
         now=time.time();sid=uid()
+        with self.db.connect() as c:
+            if c.execute('SELECT count(*) FROM rag_sources WHERE owner=? AND active=1',(owner,)).fetchone()[0]>=500:raise LibraryError('source_limit',413)
         ref=self.library.reference(owner,item,v['id'],'notebook' if notebook else 'rag',sid,metadata={'filename':v['name'],'mime':v['mime']})
         with self.db.connect(write=True) as c:
             existing=c.execute('SELECT s.* FROM rag_sources s JOIN library_references r ON r.id=s.reference WHERE s.owner=? AND s.notebook IS ? AND s.index_id=? AND r.item=? AND r.version=? AND s.active=1',(owner,notebook,key,item,v['id'])).fetchone()
@@ -75,6 +80,21 @@ class Retrieval:
         self.source(owner,sid)
         with self.db.connect(write=True) as c:c.execute('UPDATE rag_sources SET active=0 WHERE id=?',(sid,))
         # Retain exact source references for existing citations; removal prevents new retrieval.
+
+    def delete_index(self,owner,sid):
+        source=self.source(owner,sid)
+        if source['active']:raise LibraryError('remove_source_first',409)
+        with self.library.transaction() as c:
+            for table,column in [('notebook_messages','evidence'),('notebook_outputs','evidence'),('messages','orchestration_meta_json'),('work_job_events','payload_json')]:
+                if c.execute(f'SELECT 1 FROM {table} WHERE instr({column},?)>0 LIMIT 1',(sid,)).fetchone():
+                    raise LibraryError('source_retained_by_evidence',409)
+            c.execute('DELETE FROM rag_sources WHERE id=? AND owner=?',(sid,owner))
+            c.execute('DELETE FROM library_references WHERE id=? AND owner=?',(source['reference'],owner))
+            shared=c.execute('SELECT 1 FROM rag_sources WHERE index_id=? LIMIT 1',(source['index_id'],)).fetchone()
+            if not shared:
+                c.execute('DELETE FROM rag_fts WHERE index_id=?',(source['index_id'],))
+                c.execute('DELETE FROM rag_indexes WHERE id=?',(source['index_id'],))
+        return {'deleted':True,'physical_index_deleted':not bool(shared)}
 
     def cancel(self,owner,sid):
         s=self.source(owner,sid)
@@ -124,6 +144,7 @@ class Retrieval:
             if proc.returncode is None:
                 proc.kill();await proc.wait()
         metrics['extraction_ms']=(time.perf_counter()-t)*1000
+        metrics['extraction_peak_rss_kib']=extraction.get('worker_peak_rss_kib')
         status=extraction['status'];segments=extraction.pop('segments',[])
         self.stage(key,'chunking',extraction=dumps(extraction));t=time.perf_counter()
         if status not in {'success','partial'}:self.stage(key,'failed',error=extraction.get('reason',status));return
@@ -167,6 +188,7 @@ class Retrieval:
     def search(self,owner,query,source_ids=None,notebook=None,top_k=6,candidates=60,mode='hybrid',lexical_weight=1.,semantic_weight=1.,minimum=0.,adjacent=0,phrase=False):
         start=time.perf_counter();sources=self.authorized(owner,source_ids,notebook)
         top_k=max(1,min(20,top_k));candidates=max(top_k,min(200,candidates));adjacent=max(0,min(1,adjacent))
+        sources=[s for s in sources if s['state'] in {'ready','partially_ready','embedding'}]
         keys=list(dict.fromkeys(s['index_id'] for s in sources));lookup={s['index_id']:s for s in reversed(sources)}
         result={'query':query,'selected_sources':[s['id'] for s in sources],'mode':'lexical','hits':[],'duration_ms':0,'embedding_provider':self.embedding.identity,'index_configurations':[s['config'] for s in sources]}
         if not keys or not terms(query):return result
@@ -227,7 +249,8 @@ class Retrieval:
     @staticmethod
     def validate(text,evidence):
         allowed={str(i+1):h for i,h in enumerate(evidence.get('hits',[]))}
-        used=list(dict.fromkeys(re.findall(r'\[E(\d+)\]',text)))
+        groups=re.findall(r'\[(E[^\[\]\n]{0,100})\]',text)
+        used=list(dict.fromkeys(marker for group in groups for marker in re.findall(r'E(\d+)',group)))
         return {'verified':[dict(marker='E'+i,**allowed[i]) for i in used if i in allowed],'unsupported':['E'+i for i in used if i not in allowed],'scope':'Reference identity only; answer entailment requires review'}
 
     async def context(self,result,messages,context_limit,completion,client=None,tool_tokens=0,max_evidence=2400):

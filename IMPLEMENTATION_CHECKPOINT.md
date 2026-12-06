@@ -300,3 +300,27 @@ Active implementation, **not a completed v0.2 Alpha release**. Latest durable so
 Focused Library/Work runtime regression before the latest UI/search additions: 25 passed, 2 skipped in15.41s (`/tmp/phase11-runtime-latest.log`). Restricted broad run:207 passed,18 failed,4 skipped,3 deselected in94.50s (`reports/phase11_regression_restricted.log`); schema assertion v6 -> v7 subsequently corrected. Remaining failures require review, primarily forbidden bwrap namespaces/sockets. Host Chromium crashes with sandbox_host_linux.cc Operation not permitted. Podman cannot chmod read-only `/run/user/1000/libpod`. No host acceptance, GUI compilation or new live-model acceptance is claimed. No dependency downloads or engine changes. No commit/push.
 
 Continue with source review, latest tests, host browser/container/live gates, and final documentation. Preserve original Alpha reports. Do not mark Phase11 complete until all required gates pass. This section supplements, and does not invalidate, the previous completed Alpha release.
+
+
+## Phase12 durable intermediate checkpoint - 2026-12-07
+
+Notebook API/UI, durable generation, shared lexical retrieval/optional embeddings, citation resolution, explicit Chat/Work scopes, owner-scoped Memory and token-limit recovery are implemented. Original RAG archive was re-inspected; native BM25 source matches. No original prototype, Whiteboard or authoritative engine source was changed. Unrelated existing Telegram/startup edits were preserved.
+
+Host focused38 passed; new feature checks and responsive Chromium passed, followed by additional security/API and resource-queue fixes. First full host suite267 passed/1 stale schema assertion; assertion updated to8. Final full suite and live acceptance still need their final report here. Do not treat this intermediate checkpoint as task completion. Live artifacts are reports/phase12_live.json; active process /tmp/phase12-live.log. No concurrent inference.
+
+Observed production schema was already8; consistent observed-v8 backup retained. V7-to8 copy rehearsal passed against retained production backup migrated to7 on a copy. No new production migration was applied by the rehearsal script. Semantic model/dependency unavailable; release must say lexical RAG with semantic integration pending. No commit/push or weight downloads.
+
+
+## Phase12 final checkpoint - Rigel v0.3 Alpha - 2026-12-07
+
+Local Alpha implementation complete: Notebook, shared local retrieval, structured citations/study materials, explicit Chat/Work source scopes and persistent user-controlled Memory. Retrieval ships in **lexical mode; semantic integration pending**. No real embedding model/dependency was available, so hybrid semantic quality is not certified.
+
+Final frozen-source host suite: **276 passed,0 failed,0 skipped,3 existing warnings in224.61s**, reports/phase12_full_regression.log. All244 accepted baseline tests are retained; total also includes preserved pre-existing Telegram coverage and24 Phase12 checks. Exact v7 migration rollback coverage remains and latest-schema assertions now expect8.
+
+Real Gemma completed four grounded questions, study guide, four flashcards and four quiz questions. It declined the absent telephone number. Final-code source-hash confirmation completed a fresh grounded answer and flashcard collection; actual CPU retrieval under Work lease preserved inference state. One bounded real offline Work file smoke wrote/ran greet.py and exported a ZIP. No calculator matrix. Actual Chromium passed six required sizes and three themes; separate captures rendered real persisted Gemma outputs. Actual killed-process indexing restart resumed extracting -> partially_ready with10000 chunks/FTS rows and no duplicate publication. See reports/phase12_live.json, phase12_live_final.json, phase12_file_smoke.json, phase12_restart.json and reports/ui/phase12.
+
+Small CPU fixture:18,883 input bytes; indexing0.11378s; warm retrieval2.447ms mean; lexical known-passage hit@6=3/3; retrieval SQLite pages253,952 bytes. Whole measurement-process peak RSS50,264KiB is not incremental allocation. reports/phase12_performance.json records extractor RSS/timings and complete scope. Embedding metrics remain unknown.
+
+Production SQLite was already8 when inspected. Consistent observed-v8 backup: data/backups/phase12-observed-v8-20261207-022334.sqlite3. Copy validation used retained production backup migrated to7 on a disposable copy, then verified atomic v8 DDL/ALTER rollback, old values, integrity/FKs, idempotency and restore. No new production migration was applied by this validation. Coordinate SQLite and binary backups. Original prototypes and inference engine remain unchanged; Work network remains disabled. Unrelated existing Telegram/startup changes preserved. No commits/pushes or weights downloaded.
+
+Release report: reports/phase12_release_report.md. Launch: `cd /home/richard/Desktop/rigelcpp/rigel.cpp_copy/rigel-hub && ./start.sh --local`, then http://127.0.0.1:8000. Other established launch modes remain. Next milestone is Phase13 Whiteboard; no Phase13 implementation started.

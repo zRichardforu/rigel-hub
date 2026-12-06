@@ -1,3 +1,11 @@
+# Rigel v0.3 Alpha verified result
+
+Final host regression:276 passed,0 failed,0 skipped,3 existing warnings in224.61s. Notebook/study generation, final-code live confirmation, bounded Work file smoke, killed-process index restart and Chromium acceptance passed. Lexical RAG is operational; semantic integration remains pending. See reports/phase12_release_report.md for measured scope and limitations.
+
+# Phase 12 current implementation
+
+Phase12 implementation and acceptance evidence are in reports/phase12_release_report.md. This is a lexical RAG release with semantic integration pending; do not describe hybrid embeddings as verified. Notebook, study interactions, explicit Chat/Work scopes and owner-scoped Memory are implemented. Historical phase notes below are retained.
+
 # Current release: Rigel Work v0.2 Alpha
 
 Phase11 platform accepted: **244 passing full host regressions,0 failures/skips/deselections**. Real browser, offline GUI toolchain, storage/Chat/Work and migration acceptance passed. Autonomous GUI-calculator attempt failed honestly; complex development remains experimental. Production schema7 is backed up and verified. See reports/phase11_release_report.md. Phase12 not started.

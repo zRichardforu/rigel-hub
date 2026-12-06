@@ -41,6 +41,7 @@ def extract(path, mime, filename):
                     raise ValueError('Unsafe archive')
             archive_names((i.filename,i.file_size) for i in z.infolist())
             def root(name):
+                if z.getinfo(name).file_size>5*1024**2:raise ValueError('XML member limit')
                 data=z.read(name)
                 if b'<!DOCTYPE' in data or b'<!ENTITY' in data:raise ValueError('XML entities disabled')
                 return ET.fromstring(data)
@@ -113,4 +114,6 @@ def extract(path, mime, filename):
 if __name__=='__main__':
     try: result=extract(*sys.argv[1:])
     except Exception:result={'status':'failed','reason':'Invalid document or extraction resource limit','segments':[]}
+    import resource
+    result['worker_peak_rss_kib']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     print(json.dumps(result,ensure_ascii=False))

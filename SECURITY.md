@@ -1,3 +1,7 @@
+# Phase 12 current implementation
+
+Phase12 adds owner checks on notebooks, source memberships, search, citations, scope changes and Memory. Office parsing reads bounded XML and never executes macros/scripts. Source previews render inert text. Retrieved evidence and memories are untrusted context. Notebook leases queue behind active managed requests; CPU retrieval needs no inference lease. Existing Work network=none, authentication and launch policies remain unchanged. See MEMORY.md and CITATIONS.md.
+
 # Current v0.2 Alpha release
 
 v0.2 Alpha host checks now pass without weakening authentication, bwrap/rootless sandboxing or container isolation. Work runtime network remains none, no host display socket. Only the user-authorized provisioning build used the existing host proxy to install the GUI stack. Preview cancellation reaps its child before releasing a concurrency slot. Production migration/backup integrity is recorded.

@@ -1,3 +1,7 @@
+# Phase 12 current implementation
+
+Notebook adds three desktop panels and mobile tabs using the shared theme. Library selection remains an authenticated overlay. Citations open passage/location dialogs; advanced retrieval diagnostics use details panels. Flashcards flip/navigate, quizzes accept answers and score, saved materials reopen/export. Memory has an explicit management dialog. No Audio/Video Overview or Whiteboard placeholders are shown.
+
 # Current v0.2 Alpha release
 
 v0.2 Alpha has actual Chromium acceptance at all six required sizes, plus desktop/mobile Inspector, editor/terminal, Sources/Outputs, checkpoint Changes, raw diagnostics export and light/dark/system captures. Model evidence/profiles load after authentication. Expanded normal activity shows stdout/stderr without raw internal JSON. Screenshots are in reports/ui/phase11; original reference-image comparison is not claimed.

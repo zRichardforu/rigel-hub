@@ -1,3 +1,7 @@
+# Phase 12 current implementation
+
+Phase12 routes are authenticated under /api/knowledge: notebooks GET/POST; notebooks/{id} GET/PATCH/DELETE (name confirmation); duplicate POST; text POST; folders POST; sources GET/POST/DELETE; sources/{id}/retry and /cancel POST; sources/{id}/index DELETE (ID confirmation, retention checks); search POST; citations/{source}/{chunk} GET; scopes/{chat|work}/{target} GET/PUT; work/{project}/search POST; notebooks/{id}/generate POST; jobs/{id} GET and /cancel POST; outputs/{id}/export GET with md/pdf/docx/csv; outputs/{id}/library POST. Memory keeps /api/memories CRUD and adds PUT /api/memories/control/global. Exact schemas and numeric bounds are in /openapi.json. See NOTEBOOK.md.
+
 # Current v0.2 Alpha release
 
 v0.2 Alpha APIs are host-tested. Development profiles: GET /api/work/development/profiles and PATCH /api/work/projects/{id} with development_profile. Snapshot comparison: GET /api/work/projects/{id}/changes?a=...&b=...&path=.... Activity supports authenticated complete NDJSON export. Library listing also supports kind=file/folder and parent="" for root.

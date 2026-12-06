@@ -13,6 +13,7 @@ MODE="local"
 ENABLE_HTTPS="0"
 KILL_SWITCH="0"
 ADGUARD_OVERRIDE="auto" # auto | 1 | 0
+TELEGRAM="0"
 
 for arg in "$@"; do
   case "$arg" in
@@ -25,6 +26,7 @@ for arg in "$@"; do
     --no-adguard) ADGUARD_OVERRIDE="0" ;;
     --search-only) MODE="search-only" ;;
     --ai-only) MODE="ai-only" ;;
+    --telegram) TELEGRAM="1" ;;
     --doctor) MODE="doctor" ;;
     --https) ENABLE_HTTPS="1" ;;
     --init-https)
@@ -32,7 +34,7 @@ for arg in "$@"; do
       ;;
     -h|--help)
       cat <<EOF
-Usage: ./start.sh [--local | --private-lan | --offline-lan | --gateway-lan | --search-only | --ai-only | --doctor] [--kill-switch] [--adguard | --no-adguard] [--https | --init-https]
+Usage: ./start.sh [--local | --private-lan | --offline-lan | --gateway-lan | --search-only | --ai-only | --doctor] [--telegram] [--kill-switch] [--adguard | --no-adguard] [--https | --init-https]
   --local        Localhost-only AI Hub (127.0.0.1:8000) + SearXNG via rootless Podman or Docker (default)
   --private-lan  Bind AI Hub (10.77.0.1:8000) and Personal Search (10.77.0.1:8081) on isolated private AP (no WAN forwarding)
   --offline-lan  Bind AI Hub (10.77.0.1:8000) on isolated offline Wi-Fi AP (no SearXNG, no WAN NAT)
@@ -42,6 +44,7 @@ Usage: ./start.sh [--local | --private-lan | --offline-lan | --gateway-lan | --s
   --no-adguard   Disable AdGuard Home startup even if configured in config.toml
   --search-only  Start only the dual SearXNG Compose services (rootless Podman or Docker)
   --ai-only      Start only the AI Hub backend/frontend (no SearXNG containers)
+  --telegram     Enable private Telegram long polling alongside the Hub
   --https        Serve AI Hub over HTTPS using data/certs/rigel-lan.{crt,key} (auto-enables on LAN modes when certs exist)
   --init-https   Generate private-LAN local CA and SAN TLS certificates under data/certs/
   --doctor       Run hardware, dependency, model, port, provenance, AdGuard, AP/DHCP, and Wi-Fi diagnostics
@@ -54,6 +57,22 @@ EOF
       ;;
   esac
 done
+
+if [[ "$TELEGRAM" == "1" ]]; then
+  if [[ -z "${RIGEL_TELEGRAM_BOT_TOKEN:-}" && -f "$HUB_DIR/../.secret" ]]; then
+    RIGEL_TELEGRAM_BOT_TOKEN="$(<"$HUB_DIR/../.secret")"
+    export RIGEL_TELEGRAM_BOT_TOKEN
+  fi
+  if [[ -z "${RIGEL_TELEGRAM_BOT_TOKEN:-}" || -z "${RIGEL_TELEGRAM_ALLOWED_IDS:-}" ]]; then
+    echo "Error: --telegram requires RIGEL_TELEGRAM_BOT_TOKEN (or repository .secret) and RIGEL_TELEGRAM_ALLOWED_IDS." >&2
+    exit 2
+  fi
+  export RIGEL_TELEGRAM_ENABLED=1
+  case "${RIGEL_TELEGRAM_LOG_LEVEL:-info}" in
+    critical|error|warning|info|debug|trace) ;;
+    *) echo "Error: RIGEL_TELEGRAM_LOG_LEVEL must be a uvicorn log level." >&2; exit 2 ;;
+  esac
+fi
 
 if [[ "$KILL_SWITCH" == "1" && "$MODE" != "gateway-lan" ]]; then
   echo "Error: --kill-switch requires --gateway-lan." >&2
@@ -578,6 +597,9 @@ if [[ -z "${RIGEL_SSL_CERT:-}" && -f "$HUB_DIR/data/certs/rigel-lan.crt" && -f "
 fi
 
 UVICORN_ARGS=(backend.main:app --host "$BIND_HOST" --port 8000)
+if [[ "$TELEGRAM" == "1" ]]; then
+  UVICORN_ARGS+=(--log-level "${RIGEL_TELEGRAM_LOG_LEVEL:-info}")
+fi
 HUB_SCHEME="http"
 if [[ -n "${RIGEL_SSL_CERT:-}" && -n "${RIGEL_SSL_KEY:-}" ]]; then
   UVICORN_ARGS+=(--ssl-certfile "$RIGEL_SSL_CERT" --ssl-keyfile "$RIGEL_SSL_KEY")

@@ -1,3 +1,4 @@
+import { initNotebook } from "./notebook.js";
 import { initLibrary } from "./library.js";
 import { Api } from "./api.js";
 import { createMicSession, formatDuration } from "./audio.js";
@@ -786,6 +787,13 @@ function appendMessageElement(msg, extras = {}) {
     if (grid) artifactsWrap.append(grid);
   }
   row.append(artifactsWrap);
+  if(msgOrch.retrieval||msgOrch.memory_used?.length){
+    const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Sources and memory used';detail.append(summary);
+    for(const citation of msgOrch.retrieval?.citations?.verified||[]){const a=document.createElement('a');a.textContent='['+citation.marker+'] '+citation.filename;a.href='/api/library/references/'+citation.reference+'/download';a.className='btn xs';detail.append(a);}
+    for(const memory of msgOrch.memory_used||[]){const p=document.createElement('p');p.textContent=memory.content;detail.append(p);}
+    row.append(detail);
+  }
+
 
   const srcRow = renderSourcesRow(extras.sources);
   if (srcRow) row.append(srcRow);
@@ -1165,6 +1173,12 @@ async function sendMessage(opts = {}) {
           rNote.textContent = ev.notice;
           asstUI.row.insertBefore(rNote, asstUI.toolsWrap);
           scrollChatToBottom(false);
+        }
+        if (sameConv && (ev.type === 'retrieval' || ev.type === 'memory')) {
+          const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=ev.type==='memory'?'Memory used':'Retrieved passages';detail.append(summary);
+          if(ev.type==='retrieval')for(const h of ev.hits||[]){const b=document.createElement('button');b.type='button';b.className='btn xs';b.textContent=h.filename+': '+h.excerpt.slice(0,100);b.onclick=()=>window.open('/api/library/references/'+h.reference+'/download','_blank','noopener');detail.append(b);}
+          else for(const m of ev.records||[]){const p=document.createElement('p');p.textContent=m.content;detail.append(p);}
+          asstUI.artifactsWrap.append(detail);
         }
         if (ev.type === "intent_routing") state.lastRouting = ev;
         if (ev.type === "context") state.lastCtxMetrics = ev;
@@ -2095,6 +2109,8 @@ function wireEvents() {
 }
 
 const libraryController = initLibrary({Api});
+const notebookController = initNotebook({Api,library:libraryController,conversation:()=>state.activeConvId});
+const workRetrievalButton=document.createElement('button');workRetrievalButton.type='button';workRetrievalButton.className='work-dock-btn';workRetrievalButton.textContent='Retrieval';workRetrievalButton.onclick=()=>notebookController.configure('work',localStorage.getItem('rigel_work_project'));document.getElementById('work-library-btn').after(workRetrievalButton);
 const chatLibraryButton = document.createElement('button');chatLibraryButton.type='button';chatLibraryButton.className='btn xs';chatLibraryButton.textContent='Library';
 chatLibraryButton.onclick=()=>libraryController.open(async items=>{for(const item of items){const result=await Api.post('/api/library/chat/attach',{item:item.id,version:item.current_version,conversation_id:state.activeConvId});state.attachments.push(result.attachment);}renderPendingAttachments();});
 document.getElementById('attach-input').parentElement.after(chatLibraryButton);

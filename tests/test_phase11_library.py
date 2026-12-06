@@ -268,16 +268,16 @@ def test_migration_seven_failure_rolls_back_ddl(tmp_path):
     import sqlite3
     from backend.database import migrations
     conn=sqlite3.connect(tmp_path/'migration.db')
-    for version,name,fn in migrations.MIGRATIONS[:-1]:
+    for version,name,fn in migrations.MIGRATIONS[:6]:
         fn(conn);conn.commit()
     conn.execute('CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY,name TEXT)')
     conn.execute("INSERT INTO schema_migrations VALUES(6,'baseline')");conn.commit()
     original=migrations.MIGRATIONS
     def failure(c):
-        original[-1][2](c)
+        original[6][2](c)
         raise RuntimeError('injected')
     try:
-        migrations.MIGRATIONS=original[:-1]+[(7,'unified_library',failure)]
+        migrations.MIGRATIONS=original[:6]+[(7,'unified_library',failure)]
         with pytest.raises(RuntimeError,match='injected'):migrations.run_migrations(conn)
         assert not conn.execute("SELECT 1 FROM sqlite_master WHERE name='library_items'").fetchone()
         assert 'title' not in [r[1] for r in conn.execute('PRAGMA table_info(work_jobs)')]

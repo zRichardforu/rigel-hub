@@ -1,3 +1,11 @@
+# Rigel v0.3 Alpha verified result
+
+Final host regression:276 passed,0 failed,0 skipped,3 existing warnings in224.61s. Notebook/study generation, final-code live confirmation, bounded Work file smoke, killed-process index restart and Chromium acceptance passed. Lexical RAG is operational; semantic integration remains pending. See reports/phase12_release_report.md for measured scope and limitations.
+
+# Phase 12 current implementation
+
+Phase12 focused checks: .venv/bin/pytest -q tests/test_phase12_knowledge.py tests/test_phase12_browser.py. Full host suite: .venv/bin/pytest -q. Migration-copy rehearsal: .venv/bin/python scripts/verify_phase12_migration.py. CPU measurement: .venv/bin/python scripts/measure_phase12.py. Bounded installed-model validation: RIGEL_HUB_SKIP_DEFAULT_APP=1 .venv/bin/python scripts/validate_phase12_live.py. Do not run competing inference. Chromium screenshots are reports/ui/phase12. Runtime evidence and limitations are in reports/phase12_release_report.md.
+
 # Current v0.2 Alpha release
 
 Current full host release suite: **244 passed,0 failed,0 skipped,0 deselected,3 warnings in195.21s**. `reports/phase11_v02_release_verified.log`. Host, browser, migration, GUI and lease evidence are in reports/phase11_release_report.md. Older restricted failures below are historical and individually classified.

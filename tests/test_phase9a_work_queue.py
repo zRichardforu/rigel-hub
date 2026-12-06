@@ -63,7 +63,7 @@ def test_work_job_persists_independently_and_replays_sequenced_events(tmp_path: 
 
     try:
         with TestClient(app) as client:
-            assert app.state.hub.db.schema_version == CURRENT_SCHEMA_VERSION == 7
+            assert app.state.hub.db.schema_version == CURRENT_SCHEMA_VERSION == 8
             csrf = _setup_and_login(client)
 
             # Submit job and DO NOT hold an open SSE stream while it executes ("browser closed" scenario)

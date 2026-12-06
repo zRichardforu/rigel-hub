@@ -1,3 +1,7 @@
+# Phase 12 current implementation
+
+Run ./start.sh --local from rigel-hub; sign in and open Notebook or Memory in navigation. All previous LAN/offline/doctor launch modes remain. Create a notebook, add Library sources, wait for lexical-ready status, select a local model and ask sources. No embedding model download is needed. RIGEL_EMBEDDING_MODEL is optional and requires a separately verified local SentenceTransformer directory. Back up SQLite and referenced binary storage together before starting with a v7 database. See NOTEBOOK.md.
+
 # Current v0.2 Alpha release
 
 v0.2 Alpha is ready for local experimental use. Run ./start.sh --local (or an existing authenticated LAN mode); production DB is already schema7 with its pre-v7 backup retained. Select C/C++ or Linux GUI profile for pkg-config/X11/Xvfb, core/Python/Web/documents for existing base tools. Do not run unauthorized dependency installers. Full host test command: .venv/bin/python -m pytest -q. Read KNOWN_LIMITATIONS.md before autonomous complex tasks.

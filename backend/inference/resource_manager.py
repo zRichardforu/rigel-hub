@@ -23,6 +23,10 @@ logger = logging.getLogger("rigel.resources")
 WORK_INTERRUPTION_NOTICE = "Rigel Work is currently running. This response uses the lightweight Instant model."
 
 
+class NotebookLeaseBusy(RuntimeError):
+    pass
+
+
 class ConsumerKind(str, Enum):
     CHAT = "chat"
     WORK = "work"
@@ -396,7 +400,15 @@ class GlobalResourceManager:
             await status_cb("Unloading Work model and verifying memory release…")
         await self._verify_memory_released(f"preempted_for_{reason}")
 
-    async def acquire_lease(
+    async def acquire_lease(self, consumer, entry, *, owner_id="", backend_id="rigel_cpp", status_cb=None, notice=""):
+        while True:
+            try:
+                return await self._acquire_lease_now(consumer,entry,owner_id=owner_id,backend_id=backend_id,status_cb=status_cb,notice=notice)
+            except NotebookLeaseBusy:
+                if status_cb:await status_cb('Waiting for the active managed inference request to finish')
+                await asyncio.sleep(.2)
+
+    async def _acquire_lease_now(
         self,
         consumer: ConsumerKind,
         entry: CatalogEntry | None,
@@ -435,6 +447,9 @@ class GlobalResourceManager:
                 self._remote_leases[lease.lease_id] = lease
                 self._record_transition("remote_lease_acquired", lease_id=lease.lease_id, consumer=consumer.value, backend=desc.backend_id)
                 return lease
+
+            if (self.active_lease and (consumer == ConsumerKind.NOTEBOOK or self.active_lease.consumer == ConsumerKind.NOTEBOOK)) or (consumer == ConsumerKind.NOTEBOOK and self.suspended_work_lease):
+                raise NotebookLeaseBusy()
 
             # Local single-resident GPU/RAM resource coordination
             self._cancel_grace_timer()

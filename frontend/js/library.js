@@ -100,7 +100,7 @@ export function initLibrary({Api, onChatAttach}) {
     xhr=null;$('library-status').textContent='Upload complete';await load();
   }
   function close(){view.classList.add('hidden');localStorage.setItem('rigel_library_open','');picker=null;}
-  async function open(callback=null){picker=callback;view.classList.remove('hidden');localStorage.setItem('rigel_library_open',callback?'':'1');await load();}
+  async function open(callback=null){picker=callback;view.style.zIndex=callback?'110':'';view.classList.remove('hidden');localStorage.setItem('rigel_library_open',callback?'':'1');await load();}
   $('library-close').onclick=close;$('library-upload').onclick=()=>$('library-file-input').click();$('library-directory').onclick=()=>$('library-dir-input').click();
   for(const id of ['library-file-input','library-dir-input'])$(id).onchange=e=>uploadFiles([...e.target.files]).catch(error).finally(()=>{e.target.value='';});
   view.ondragover=e=>e.preventDefault();view.ondrop=e=>{e.preventDefault();uploadFiles([...e.dataTransfer.files]).catch(error);};

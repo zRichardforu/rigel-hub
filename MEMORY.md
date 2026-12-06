@@ -1,0 +1,7 @@
+# Persistent user-controlled Memory
+
+Memory is separate from chats, Library indexes, Notebook collections and Work projects. Explicit creation is the supported mechanism; no automatic extraction or sensitive-attribute inference runs. Records retain integer ID, owner, content, category, timestamps, explicit_user provenance, optional conversation reference and enabled/archive state. Existing unowned legacy records are visible only to the configured primary user; no legacy values are rewritten to claim new provenance.
+
+Use the Memory navigation button to add, edit, archive, activate or delete records and disable memory globally. Chat Retrieval controls can disable memory for a conversation; scope APIs also support excluding individual record IDs. Enabled matching records are selected lexically, capped at three and admitted only within context space. Current user instructions take priority. Conflicts are not silently merged; edit/archive obsolete records. Response metadata records selected memories. No memory grants tool permissions or authorizes external actions.
+
+Ownership is enforced for CRUD/retrieval. Delete triggers remove active FTS rows. Deleting Memory does not delete original chat history, response snapshots, Library files or backups. Optional source_conversation provenance is restricted to the configured user's existing Chat domain and becomes null when its conversation is deleted. Work does not automatically receive personal memories. Existing host regression memory helpers remain compatible; HTTP operations use the owner-scoped path.

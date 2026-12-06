@@ -862,15 +862,15 @@ class Database:
             q += " ORDER BY updated_at DESC, id DESC"
             return [dict(r) for r in conn.execute(q).fetchall()]
 
-    def add_memory(self, content: str, *, fact_key: str = "", category: str = "general", enabled: bool = True) -> dict[str, Any]:
+    def add_memory(self, content: str, *, fact_key: str = "", category: str = "general", enabled: bool = True, owner: str = "", source_conversation: int | None = None) -> dict[str, Any]:
         now = time.time()
         with self.connect(write=True) as conn:
             cur = conn.execute(
                 """
-                INSERT INTO persistent_memories(fact_key, content, category, enabled, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO persistent_memories(fact_key, content, category, enabled, created_at, updated_at, owner, source_conversation)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (fact_key.strip()[:80], content.strip()[:2000], category.strip()[:40], int(enabled), now, now),
+                (fact_key.strip()[:80], content.strip()[:2000], category.strip()[:40], int(enabled), now, now, owner, source_conversation),
             )
             row = conn.execute("SELECT * FROM persistent_memories WHERE id=?", (cur.lastrowid,)).fetchone()
             return dict(row)

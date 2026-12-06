@@ -17,3 +17,9 @@
 /.vscode/
 /.coverage
 /htmlcov/
+
+# Machine-local credentials
+.secret
+.env
+*.key
+telegram.env
