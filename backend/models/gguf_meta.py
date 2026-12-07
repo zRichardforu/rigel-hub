@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 
-# Exact architecture keys registered in rigel.cpp_copy/src/llama-arch.cpp
+# Exact architecture keys registered in rigel.cpp/src/llama-arch.cpp
 SUPPORTED_ARCHITECTURES: frozenset[str] = frozenset(
     {
         "clip",

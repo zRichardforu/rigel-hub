@@ -23,8 +23,8 @@ def _expand(path_str: str, base_dir: Path) -> Path:
 
 
 def authoritative_source(source_dir: str = "") -> Path:
-    """Resolve the original engine; never discover an engine inside the Hub copy."""
-    return Path(os.path.expanduser(source_dir)).resolve() if source_dir else (REPO_ROOT.parent / "rigel.cpp").resolve()
+    """Resolve the configured engine or the sibling canonical repository."""
+    return Path(os.path.expanduser(source_dir)).resolve() if source_dir else (HUB_ROOT.parent / "rigel.cpp").resolve()
 
 
 def _find_candidate(names: list[str], explicit: str = "", source_dir: str = "") -> Path | None:
@@ -34,14 +34,10 @@ def _find_candidate(names: list[str], explicit: str = "", source_dir: str = "") 
             return candidate.resolve()
         # A broken explicit configuration must not silently select another build.
         return None
-    managed = HUB_ROOT / "data" / "backends" / "rigel-vulkan" / "bin"
-    for name in names:
-        candidate = managed / name
-        if candidate.is_file() and os.access(candidate, os.X_OK):
-            return candidate.resolve()
     search_bases = [authoritative_source(source_dir)]
     build_dirs = [
         "build-vulkan",
+        "build-cpu",
         "build-rigel-vulkan",
         "build-rigel",
         "build",
@@ -54,6 +50,11 @@ def _find_candidate(names: list[str], explicit: str = "", source_dir: str = "") 
                 cand = base / bdir / "bin" / name
                 if cand.is_file() and os.access(cand, os.X_OK):
                     return cand.resolve()
+    managed = HUB_ROOT / "data" / "backends" / "rigel-vulkan" / "bin"
+    for name in names:
+        candidate = managed / name
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return candidate.resolve()
     return None
 
 

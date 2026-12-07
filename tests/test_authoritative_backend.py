@@ -28,17 +28,20 @@ def executable(path):
     return path
 
 
-def test_discovery_never_uses_copy_path_or_path_environment(tmp_path, monkeypatch):
+@pytest.mark.parametrize("build", ["build-vulkan", "build-cpu"])
+def test_discovery_never_uses_copy_path_or_path_environment(tmp_path, monkeypatch, build):
     copy = tmp_path / "rigel.cpp_copy"
     monkeypatch.setattr(loader, "REPO_ROOT", copy)
-    monkeypatch.setattr(loader, "HUB_ROOT", copy / "hub")
+    monkeypatch.setattr(loader, "HUB_ROOT", tmp_path / "rigel-hub")
     obsolete = executable(copy / "build-vulkan/bin/llama-server")
     monkeypatch.setenv("PATH", str(obsolete.parent))
     assert loader.discover_server_binary() is None
-    original = executable(tmp_path / "rigel.cpp/build-vulkan/bin/llama-server")
+    original = executable(tmp_path / "rigel.cpp" / build / "bin/llama-server")
     assert loader.discover_server_binary() == original
     assert loader.discover_server_binary(str(tmp_path / "missing")) is None
-    managed = executable(copy / "hub/data/backends/rigel-vulkan/bin/llama-server")
+    managed = executable(tmp_path / "rigel-hub/data/backends/rigel-vulkan/bin/llama-server")
+    assert loader.discover_server_binary() == original
+    original.unlink()
     assert loader.discover_server_binary() == managed
 
 
@@ -161,3 +164,19 @@ def test_cpu_admission_reserves_repacking_without_counting_virtual_moe_weights()
                                expert_source="read", backend_supports_out_of_core=True, expert_cache_mib=1024)
     assert streamed.cpu_repack_allowance_mib == 0
     assert streamed.estimated_ram_mib < 4000
+
+
+@pytest.mark.parametrize("reply", ["{}", "[]", '{"schema_version":1,"expert_source":false,"memory_ledger":true}'])
+def test_runtime_capabilities_override_legacy_markers(tmp_path, monkeypatch, reply):
+    from types import SimpleNamespace
+    from backend.inference import capabilities as discovery
+    binary = executable(tmp_path / "llama-server")
+    discovery.clear_capabilities_cache()
+    monkeypatch.setattr(discovery, "_probe_help_text", lambda _: "--rigel-capabilities --cpu-moe --moe-cache-mib")
+    monkeypatch.setattr(discovery, "_probe_devices", lambda *_: [])
+    monkeypatch.setattr(discovery, "_scan_elf_features", lambda _: {"GGML_RIGEL_EXPERT_SOURCE", "GGML_RIGEL_EXPERT_STREAMING"})
+    monkeypatch.setattr(discovery.subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout=reply, stderr="", returncode=0))
+    caps = discovery.probe_backend_capabilities(binary)
+    assert not caps.supports_expert_source_read
+    assert not caps.supports_expert_streaming
+    assert not caps.supports_out_of_core_moe

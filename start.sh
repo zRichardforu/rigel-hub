@@ -59,8 +59,8 @@ EOF
 done
 
 if [[ "$TELEGRAM" == "1" ]]; then
-  if [[ -z "${RIGEL_TELEGRAM_BOT_TOKEN:-}" && -f "$HUB_DIR/../.secret" ]]; then
-    RIGEL_TELEGRAM_BOT_TOKEN="$(<"$HUB_DIR/../.secret")"
+  if [[ -z "${RIGEL_TELEGRAM_BOT_TOKEN:-}" && -f "$HUB_DIR/.secret" ]]; then
+    RIGEL_TELEGRAM_BOT_TOKEN="$(<"$HUB_DIR/.secret")"
     export RIGEL_TELEGRAM_BOT_TOKEN
   fi
   if [[ -z "${RIGEL_TELEGRAM_BOT_TOKEN:-}" || -z "${RIGEL_TELEGRAM_ALLOWED_IDS:-}" ]]; then

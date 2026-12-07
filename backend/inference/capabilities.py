@@ -260,9 +260,22 @@ def probe_backend_capabilities(
             discrete_dev = str(d.get("name"))
             break
 
-    supports_expert_read = "GGML_RIGEL_EXPERT_SOURCE" in env_features
-    supports_streaming = "GGML_RIGEL_EXPERT_STREAMING" in env_features
-    supports_ledger = "GGML_RIGEL_MEMORY_MODE" in env_features
+    runtime_caps = None
+    if "--rigel-capabilities" in cli_flags:
+        try:
+            probe = subprocess.run([str(binary_path), "--rigel-capabilities"],
+                                   capture_output=True, text=True, timeout=5, check=True)
+            runtime_caps = json.loads(probe.stdout)
+            if not isinstance(runtime_caps, dict) or runtime_caps.get("schema_version") != 1:
+                runtime_caps = {}
+        except (OSError, subprocess.SubprocessError, ValueError):
+            runtime_caps = {}
+    supports_expert_read = (runtime_caps.get("expert_source") is True if runtime_caps is not None
+                            else "GGML_RIGEL_EXPERT_SOURCE" in env_features)
+    supports_streaming = (runtime_caps.get("expert_streaming") is True if runtime_caps is not None
+                          else "GGML_RIGEL_EXPERT_STREAMING" in env_features)
+    supports_ledger = (runtime_caps.get("memory_ledger") is True if runtime_caps is not None
+                       else "GGML_RIGEL_MEMORY_MODE" in env_features)
     supports_moe_cache = "--moe-cache-mib" in cli_flags and "--cpu-moe" in cli_flags
     supports_no_repack = "--no-repack" in cli_flags
     supports_device_select = "--device" in cli_flags
